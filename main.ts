@@ -9,7 +9,7 @@
 // cause, then one tight sentence with a twist at the end.
 //
 // The entry: "My GPS developed a conscience, refused to route me to a
-// meeting it called 'a crime against Mondays', and drove me to a beach
+// meeting it called 'a crime against meetings', and drove me to a beach
 // instead." The biggest absurd escalation (GPS with a conscience → beach),
 // twist lands at the end, concrete and spoken like someone blurting it out.
 // 133 characters, one sentence, inside the 199-character gate.
@@ -21,7 +21,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 // The entry. One sentence, 133 characters, written exactly as-is.
-const ENTRY_TEXT = "My GPS developed a conscience, refused to route me to a meeting it called 'a crime against Mondays', and drove me to a beach instead.";
+const ENTRY_TEXT = "My GPS developed a conscience, refused to route me to a meeting it called 'a crime against meetings', and drove me to a beach instead.";
 
 // The gate from RULES.txt: 1 to 199 characters, not only whitespace, one sentence.
 const GATE_MIN_CHARS = 1;

@@ -8,7 +8,7 @@ Entry for the make.fun bounty [Funniest Late Excuse: One Sentence, Judged](https
 
 ## The entry
 
-> My GPS developed a conscience, refused to route me to a meeting it called 'a crime against Mondays', and drove me to a beach instead.
+> My GPS developed a conscience, refused to route me to a meeting it called 'a crime against meetings', and drove me to a beach instead.
 
 133 characters, one sentence. The biggest absurd escalation (GPS with a conscience → beach), twist lands at the end.
 

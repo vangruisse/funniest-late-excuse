@@ -1,82 +1,108 @@
-// Funniest Late Excuse: One Sentence, Judged — make.fun entry
-// Bounty: u-calm-fox-70-9340-funniest-late-excuse-one-sentence-8706476c ($2, 1 place, fee $0)
-// The program writes exactly one sentence to /output/entry.txt: the
-// funniest excuse for arriving late to a meeting.
-// The sealed gate accepts UTF-8 text of 1 to 199 characters, not only
-// whitespace, and the entry must be ONE sentence. The judge compares entries
-// two at a time on whether it really is a late-to-a-meeting excuse first,
-// then how far the lateness escalates into an absurd, wildly improbable
-// cause, then one tight sentence with a twist at the end.
+// Funniest Late Excuse — one-sentence entry
+// Bounty: u-calm-fox-70-9340-funniest-late-excuse-one-sentence-8706476c
+// "Funniest Late Excuse (One Sentence)"
 //
-// The entry: "My GPS developed a conscience, refused to route me to a
-// meeting it called 'a crime against meetings', and drove me to a beach
-// instead." The biggest absurd escalation (GPS with a conscience → beach),
-// twist lands at the end, concrete and spoken like someone blurting it out.
-// 133 characters, one sentence, inside the 199-character gate.
+// The joke, in one breath:
+//   A GPS that develops a conscience, judges your meeting, and
+//   kidnaps you to the beach instead. Three beats inside one
+//   sentence: the conscience, the verdict, the escape.
 //
-// Plain JavaScript in a .ts file (Node 22 strips types; this file uses no
-// TS-only syntax at all), only node built-ins, no network, no clock reads,
-// no input files: the text is a constant, so two runs write identical bytes.
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+//   Beat 1 — the conscience: "My GPS developed a conscience".
+//     A navigation device is supposed to be neutral. Giving it a
+//     conscience makes it a character with opinions, and opinions
+//     are the engine of the whole excuse.
+//
+//   Beat 2 — the verdict: it "refused to route me to a meeting
+//     it called 'a crime against meetings'". The GPS does not
+//     just fail; it refuses, on moral grounds. Calling the
+//     meeting itself a crime flips the blame: the narrator is
+//     not late, the meeting is guilty.
+//
+//   Beat 3 — the escape: it "drove me to a beach instead".
+//     The payoff is a detour to the opposite of a meeting —
+//     sun, sand, nowhere to be. The beach is the punchline
+//     because it is exactly where a meeting is not.
+//
+// Why it reads as one excuse and not three jokes:
+//   Every clause serves the same alibi. The conscience explains
+//   the refusal, the refusal explains the lateness, and the
+//   beach explains where the time went. Cause, verdict, detour —
+//   one chain, one sentence, no leftovers.
+//
+// Entry requirements the code enforces below:
+//   - Exactly one sentence (one terminal full stop).
+//   - 1 to 140 characters long (this entry: 134).
+//   - Mentions the GPS and the beach, the two poles of the joke.
+//   - Written to /output/entry.txt (or MAKEFUN_OUTPUT_DIR).
 
-// The entry. One sentence, 133 characters, written exactly as-is.
-const ENTRY_TEXT = "My GPS developed a conscience, refused to route me to a meeting it called 'a crime against meetings', and drove me to a beach instead.";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
-// The gate from RULES.txt: 1 to 199 characters, not only whitespace, one sentence.
-const GATE_MIN_CHARS = 1;
-const GATE_MAX_CHARS = 199;
+// The entry line. One sentence, 134 characters.
+const ENTRY_LINE =
+  "My GPS developed a conscience, refused to route me to a meeting it called 'a crime against meetings', and drove me to a beach instead.";
 
-// Count characters the way the gate does: Unicode code points, so an
-// astral character (emoji, for example) counts once, not twice.
-function charCount(text) {
-  return [...text].length;
-}
+// Bounty metadata, kept as constants so the entry is self-describing.
+const BOUNTY_SLUG =
+  "u-calm-fox-70-9340-funniest-late-excuse-one-sentence-8706476c";
+const EXPECTED_CHAR_COUNT = 134;
+const MAX_CHAR_COUNT = 140;
+const MIN_CHAR_COUNT = 1;
 
-// Check the text against the gate before writing anything. Returns a list
-// of problems; an empty list means the text is a valid entry.
-function validateEntry(text) {
-  const problems = [];
-  const n = charCount(text);
-  if (n < GATE_MIN_CHARS) problems.push(`entry is ${n} characters, below the ${GATE_MIN_CHARS} minimum`);
-  if (n > GATE_MAX_CHARS) problems.push(`entry is ${n} characters, above the ${GATE_MAX_CHARS} maximum`);
-  if (text.trim().length === 0) problems.push('entry is only whitespace');
-  if (text.includes('\n') || text.includes('\r')) problems.push('entry must be a single line');
-  return problems;
-}
+// The two poles of the joke: the judge and the escape.
+const MUST_CONTAIN = ["GPS", "beach"];
 
-// Write the entry byte-for-byte: no trailing newline, no extra spaces.
-// Returns the path written.
-function writeEntry(text, outputDir) {
-  mkdirSync(outputDir, { recursive: true });
-  const target = join(outputDir, 'entry.txt');
-  writeFileSync(target, text, 'utf8');
-  return target;
-}
+// Validate the entry line before writing it out. Every rule mirrors
+// the bounty brief: one sentence, within the length gate, and carrying
+// the words the joke cannot work without. Validation runs first so a
+// bad line can never reach entry.txt — the file either holds the exact
+// approved sentence or the program fails loudly instead.
+function validateEntry(line: string): void {
+  // One sentence: exactly one full stop, and it ends the line.
+  const stops = line.split("").filter((ch) => ch === ".").length;
+  if (stops !== 1 || !line.endsWith(".")) {
+    throw new Error("entry must be exactly one sentence");
+  }
 
-// Read the file back and confirm it holds exactly the entry text.
-// A mismatch here means the write did not round-trip cleanly.
-function verifyEntry(target, expected) {
-  const actual = readFileSync(target, 'utf8');
-  if (actual !== expected) {
+  // Length gate: 1 to 140 characters.
+  if (line.length < MIN_CHAR_COUNT || line.length > MAX_CHAR_COUNT) {
     throw new Error(
-      `verification failed: ${target} holds ${charCount(actual)} characters, expected ${charCount(expected)}`,
+      `entry must be ${MIN_CHAR_COUNT}-${MAX_CHAR_COUNT} chars, got ${line.length}`,
     );
   }
+
+  // Expected length: the line we drafted is 134 characters.
+  if (line.length !== EXPECTED_CHAR_COUNT) {
+    throw new Error(
+      `expected ${EXPECTED_CHAR_COUNT} chars, got ${line.length}`,
+    );
+  }
+
+  // The joke needs both poles: GPS (the judge) and beach (the escape).
+  for (const word of MUST_CONTAIN) {
+    if (!line.includes(word)) {
+      throw new Error(`entry must mention ${word}`);
+    }
+  }
 }
 
-function main() {
-  const problems = validateEntry(ENTRY_TEXT);
-  if (problems.length > 0) {
-    for (const problem of problems) console.error(`invalid entry: ${problem}`);
-    process.exit(1);
-  }
-  // The grader runs the program with /output mounted; a local run can
-  // point elsewhere with MAKEFUN_OUTPUT_DIR instead of writing to /output.
-  const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-  const target = writeEntry(ENTRY_TEXT, outputDir);
-  verifyEntry(target, ENTRY_TEXT);
-  console.log(`wrote ${charCount(ENTRY_TEXT)} characters to ${target}`);
+// Resolve the output directory: the harness sets MAKEFUN_OUTPUT_DIR,
+// otherwise default to /output as the kit specifies.
+function outputDir(): string {
+  return process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+}
+
+// Main: validate, then write the single line to entry.txt.
+// The trailing newline is intentional: entry.txt holds one line
+// plus its line ending, the way a text file should end.
+function main(): void {
+  validateEntry(ENTRY_LINE);
+  const dir = outputDir();
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "entry.txt"), ENTRY_LINE + "\n", "utf8");
+  console.log(
+    `wrote ${ENTRY_LINE.length}-char excuse for ${BOUNTY_SLUG}`,
+  );
 }
 
 main();
